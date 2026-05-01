@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="8a0e091a-b8a6-47d0-95ba-12016b2651bd" >
+		<http:listener-connection host="localhost" port="8081" />
+	</http:listener-config>
+	<flow name="dw-fileFlow" doc:id="fcb8277f-cbb6-4d29-9e86-26b8c4d38405" >
+		<http:listener doc:name="Listener" doc:id="1df677bc-c282-4c99-8a7d-ed610a1cec5b" config-ref="HTTP_Listener_config" path="/dw-file"/>
+		<logger level="INFO" doc:name="Logger started" doc:id="6003a8f2-3d34-495c-8f8b-cfbf4b1dc486" message="dw-fileFlow started"/>
+		<set-payload doc:name="Set Payload" doc:id="22ade252-4cb2-4f75-ae31-65b8edd30854" value='#[[&#10;   {&#10;     "name": "Mariano",&#10;     "age": 37&#10;   },&#10;   {&#10;     "name": "Shoki",&#10;     "age": 30&#10;   }&#10;]]'/>
+		<ee:transform doc:name="Transform Message" doc:id="529fc85d-9d33-405f-8d08-8814462821bf" >
+			<ee:message >
+				<ee:set-payload resource="dwfile.dwl" />
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="Flow Reference" doc:id="448c9e74-d6f5-4ffd-863e-612af8ed9af8" name="dw-fileSub_Flow"/>
+		<logger level="INFO" doc:name="Logger ended" doc:id="5c3e2459-b517-473d-b49f-624e345bcae1" message="dw-fileFlow ended"/>
+	</flow>
+	<sub-flow name="dw-fileSub_Flow" doc:id="ab9096be-4aab-459b-bf5c-682db764da7b" >
+		<logger level="INFO" doc:name="Logger" doc:id="1a864283-da0b-4a32-8b77-3264938ccdcb" />
+		<ee:transform doc:name="Transform Message" doc:id="8211dba7-45ee-4134-8426-33c881022506" >
+			<ee:message >
+				<ee:set-payload resource="dwfile.dwl" />
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="ebab7579-b43b-43f3-ba57-566776510680" />
+	</sub-flow>
+</mule>
